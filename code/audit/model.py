@@ -7,7 +7,7 @@ Distances and rates are inputs; physical circuit correctness is not implied.
 import numpy as np
 from numba import njit
 
-@njit(cache=True)
+@njit(cache=False)
 def rotation(a, e, mask, sign, p1, p2, p3):
     n = len(a)
     c = 2.0**-0.5
@@ -22,7 +22,7 @@ def rotation(a, e, mask, sign, p1, p2, p3):
             e[i,j] = (u+du)*e[i,j] + du*a[i,j]
             a[i,j] *= u
 
-@njit(cache=True)
+@njit(cache=False)
 def binparity(x):
     r=0
     while x:
@@ -30,7 +30,7 @@ def binparity(x):
         x >>= 1
     return r
 
-@njit(cache=True)
+@njit(cache=False)
 def error(a,e,bit,p,is_x):
     if p == 0: return
     n=len(a)
@@ -50,17 +50,17 @@ def error(a,e,bit,p,is_x):
                 if (i^j)&bit:
                     e[i,j] -= 2*p*(a[i,j]+e[i,j])
 
-@njit(cache=True)
+@njit(cache=False)
 def storage(a,e,probs,is_x):
     for k in range(len(probs)):
         error(a,e,1 << (len(probs)-1-k),probs[k],is_x)
 
-@njit(cache=True)
+@njit(cache=False)
 def rot1(a,e,mask,length,dx,dm,p,ps,pt,dp):
     q=.5*ps[dp]*dm
     rotation(a,e,mask,1,p/3+q,p/3+q+.5*length*dx/dm*pt[dm],p/3)
 
-@njit(cache=True)
+@njit(cache=False)
 def level1(p,dx,dz,dm,dp,ps,pt):
     a=np.full((32,32),1/32+0j);e=np.zeros((32,32),np.complex128)
     px=ps[dx];pz=ps[dz]
@@ -96,8 +96,8 @@ def level1(p,dx,dz,dm,dp,ps,pt):
             df+=ui.conjugate()*e[i,j]*uj/32
     return (da.real-df.real)/(1+da.real),-da.real
 
-@njit(cache=True)
-def level2(pl1,dx,dz,dm,ps,pt,inp,lanc,T):
+@njit(cache=False)
+def level2(pl1,dx,dz,dm,ps,pt,inp,lanc,T,adaptive=0):
     a=np.full((16,16),1/16+0j);e=np.zeros((16,16),np.complex128)
     px=ps[dx];pz=ps[dz]
     masks=(9,1,13,11,15,7,5,3);signs=(1,-1,-1,-1,1,-1,1,1)
@@ -105,7 +105,13 @@ def level2(pl1,dx,dz,dm,ps,pt,inp,lanc,T):
     for step in range(4):
         for k in (2*step,2*step+1):
             at=.5*lanc[k]*dx/dm*pt[dm]
-            rotation(a,e,masks[k],signs[k],pl1+inp,inp+at,0.)
+            if adaptive:
+                # Adaptive X/Y consumption (App. A, Eq. (11)): an X error of the supplied patch gives a pi/4 rotation
+                # error whose sign depends on the equiprobable readout branch, i.e. a P error with probability inp/2.
+                # A merge-outcome error selects the wrong basis and gives a fixed-sign error, kept in the rotation term.
+                rotation(a,e,masks[k],signs[k],pl1+inp,.5*inp+at,.5*inp)
+            else:
+                rotation(a,e,masks[k],signs[k],pl1+inp,inp+at,0.)
         if step==0:
             storage(a,e,[zz[0],0.,0.,0.],False)
             storage(a,e,[.5*px*T,0.,0.,.5*dz/dx*px*T],True)

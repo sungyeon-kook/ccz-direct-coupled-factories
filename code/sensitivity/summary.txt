@@ -1,0 +1,8 @@
+reference                   L 38,480 @  89.5  D1 29,092 @ 116.8  D2 27,232 @ 110.1   D1/L 0.76 (24% smaller)  D2/L 0.71 (29% smaller)
+Y-readout fault             L 38,480 @  89.5  D1 29,092 @ 116.8  D2 27,264 @ 109.2   D1/L 0.76 (24% smaller)  D2/L 0.71 (29% smaller)
+R = 20                      L 38,480 @  92.1  D1 33,968 @ 117.8  D2 27,712 @ 119.1   D1/L 0.88 (12% smaller)  D2/L 0.72 (28% smaller)
+20% target margin           L 38,480 @  89.5  D1 33,920 @ 102.9  D2 27,264 @ 109.2   D1/L 0.88 (12% smaller)  D2/L 0.71 (29% smaller)
+Stim anchor q = p           L 38,812 @  90.2  D1 28,792 @ 115.9  D2 27,712 @ 117.3   D1/L 0.74 (26% smaller)  D2/L 0.71 (29% smaller)
+Stim anchor q = 5p          L 42,172 @  87.5  D1 40,688 @ 105.9  D2 30,592 @ 109.0   D1/L 0.96 (4% smaller)  D2/L 0.73 (27% smaller)
+merge-ancilla height 2 dX2  L 47,280 @  89.5  D1 44,420 @ 102.9  D2 36,064 @ 109.2   D1/L 0.94 (6% smaller)  D2/L 0.76 (24% smaller)
+p = 1e-4                    L 10,602 @  72.3  D1  9,264 @  74.6  D2  9,656 @  66.4   D1/L 0.87 (13% smaller)  D2/L 0.91 (9% smaller)

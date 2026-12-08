@@ -19,6 +19,15 @@ from timing import simulate
 
 
 @njit(cache=False)
+def qdirect(kind,dx,dz,dp1,dx2,dz2,dp2,n,W):
+    """Area of D1/D2 as a sum of component areas, the same accounting as Litinski's formula used for L:
+    n supplier blocks (dx+4dz) x 3dx with their |+> strips, the core row (3dx2+dz2) x dx2, two merge-ancilla rows
+    of height HH*dx2 spanning the bank width W, and (D2) one dp2 x dp2 buffer per supplier. Eq. (7) of the paper."""
+    q=n*((dx+4*dz)*3*dx+2*dp1)+(3*dx2+dz2)*dx2+2*HH*dx2*W
+    if kind==2:q+=n*dp2*dp2
+    return 2*q
+
+@njit(cache=False)
 def candidates(p,ps,pt,lo,hi,target):
     out=[]
     for dx in range(lo,hi+1,2):
@@ -44,8 +53,7 @@ def evaluate(kind,c,dx2,dz2,dm2,dp2,n,ps,pt,timing):
         inp=.5*(path/dp2)*ps[dp2]*dm2+.5*src*ps[int(dx)]+.5*max(0.,buf-2*dm2)*ps[dp2]
         lens=np.array([3*dx2+dz2+dp2,dz2+dp2,3*dx2+dz2+dp2,3*dx2+dz2+dp2,3*dx2+dz2+dp2,2*dx2+dz2+dp2,3*dx2+dz2+dp2,dx2+dz2+dp2],np.float64)
     else:
-        H=6*dx+(1+2*HH)*dx2+(2*dp2 if kind==2 else 0)
-        Q=2*W*H+4*n*dp1
+        Q=qdirect(kind,dx,dz,dp1,dx2,dz2,dp2,n,W)
         inp=.5*src*ps[int(dx)]
         if kind==2:inp+=.5*buf*ps[dp2]+.5*transfer*ps[min(int(dx),dp2)]
         # In-place D1 output has spatial size dx, independent of merge rounds.
@@ -56,7 +64,7 @@ def evaluate(kind,c,dx2,dz2,dm2,dp2,n,ps,pt,timing):
     if kind!=0 and KY>0:
         dr=int(dx) if kind==1 else dp2
         pl=pl+.5*KY*ps[dr]*(dr//2+2)
-    po,pf2=level2(pl,dx2,dz2,dm2,ps,pt,inp,HH*lens,period/4)
+    po,pf2=level2(pl,dx2,dz2,dm2,ps,pt,inp,HH*lens,period/4,1 if kind!=0 else 0)
     return Q,period/(1-pf2),po
 
 @njit(cache=False)
@@ -75,7 +83,7 @@ def scan(kind,cands,ps,pt,target,dxlo,dxhi,dmlo,dmhi,dplo,dphi,qcap,tcap):
            # Geometry bound only; does not discard candidates by error or shape.
            W=max(3*dx2+dz2,n/2*(dx+4*dz))
            if kind==0:Q=2*((3*dx2+dz2)*(1+2*HH)*dx2+n*((dx+4*dz)*(3*dx+dp2/2)+2*dp1)+20*dp2**2+2*dx2*dp2)
-           else:Q=2*W*(6*dx+(1+2*HH)*dx2+(2*dp2 if kind==2 else 0))+4*n*dp1
+           else:Q=qdirect(kind,dx,dz,dp1,dx2,dz2,dp2,n,W)
            if Q>qcap:continue
            # Even with zero rejection this candidate cannot improve this Q cell.
            ix=int(Q)//2

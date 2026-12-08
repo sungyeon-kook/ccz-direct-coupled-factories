@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below."
+title: "Code and data for \"Direct-Coupled Architectures for Magic-State Factories\""
+authors:
+  - family-names: Kook
+    given-names: Sungyeon
+    affiliation: Korea Institute of Science and Technology Information
+  - family-names: Kang
+    given-names: Yujin
+    affiliation: Korea University
+  - family-names: Sohn
+    given-names: Ilkwon
+    affiliation: Korea Institute of Science and Technology Information
+  - family-names: Heo
+    given-names: Jun
+    affiliation: Korea University
+    orcid: "https://orcid.org/0000-0002-7798-2909"
+doi: 10.5281/zenodo.24066001
+repository-code: "https://github.com/sungyeon-kook/ccz-direct-coupled-factories"
+license: MIT
+version: "2.0.0"
+date-released: "2026-12-08"

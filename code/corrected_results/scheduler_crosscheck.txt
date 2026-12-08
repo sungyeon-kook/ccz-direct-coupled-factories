@@ -1,0 +1,2 @@
+720 configurations: max relative difference of the period = 0.00e+00
+rule violations in traces: 0
